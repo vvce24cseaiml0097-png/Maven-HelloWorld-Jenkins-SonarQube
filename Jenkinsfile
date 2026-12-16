@@ -48,8 +48,22 @@ pipeline {
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
+                    script {
+                        writeFile(
+                            file: 'docker-password.txt',
+                            text: env.DOCKER_PASS
+                        )
+                    }
+
                     bat '''
-                        powershell.exe -NoProfile -NonInteractive -Command "$env:DOCKER_PASS | & $env:DOCKER_EXE login -u $env:DOCKER_USER --password-stdin"
+                        "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin < docker-password.txt
+
+                        if errorlevel 1 (
+                            del /f /q docker-password.txt
+                            exit /b 1
+                        )
+
+                        del /f /q docker-password.txt
                     '''
                 }
             }
