@@ -4,13 +4,14 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = 'sonushree_156/maven-helloworld'
+        DOCKER_EXE = 'C:\\Users\\HP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Getting project from GitHub'
+                echo 'Downloading project from GitHub'
                 checkout scm
             }
         }
@@ -22,15 +23,24 @@ pipeline {
             }
         }
 
+        stage('Check Docker') {
+            steps {
+                echo 'Checking Docker installation'
+                bat '"%DOCKER_EXE%" version'
+            }
+        }
+
         stage('Docker Build') {
             steps {
-                echo 'Creating Docker image'
-                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+                echo 'Building Docker image'
+                bat '"%DOCKER_EXE%" build -t %DOCKER_IMAGE%:latest .'
             }
         }
 
         stage('Docker Login') {
             steps {
+                echo 'Logging in to Docker Hub'
+
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-credentials',
@@ -38,29 +48,31 @@ pipeline {
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-                    bat 'echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin'
+                    bat '"%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin'
                 }
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
-                bat 'docker push %DOCKER_IMAGE%:latest'
+                echo 'Pushing image to Docker Hub'
+                bat '"%DOCKER_EXE%" push %DOCKER_IMAGE%:latest'
             }
         }
+
     }
 
     post {
         success {
-            echo 'SUCCESS: Docker image pushed to Docker Hub!'
+            echo 'SUCCESS: Image pushed to Docker Hub!'
         }
 
         failure {
-            echo 'FAILED: Please check the Jenkins Console Output.'
+            echo 'FAILED: Check Console Output.'
         }
 
         always {
-            echo 'Pipeline execution completed.'
+            echo 'Pipeline completed.'
         }
     }
 }
