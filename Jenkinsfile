@@ -49,7 +49,7 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_PASS% | "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin
+                        powershell.exe -NoProfile -NonInteractive -Command "$env:DOCKER_PASS | & $env:DOCKER_EXE login -u $env:DOCKER_USER --password-stdin"
                     '''
                 }
             }
