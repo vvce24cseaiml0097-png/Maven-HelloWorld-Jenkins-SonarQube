@@ -48,7 +48,9 @@ pipeline {
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-                    bat '"%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin'
+                    bat '''
+                        echo %DOCKER_PASS% | "%DOCKER_EXE%" login -u "%DOCKER_USER%" --password-stdin
+                    '''
                 }
             }
         }
@@ -59,12 +61,11 @@ pipeline {
                 bat '"%DOCKER_EXE%" push %DOCKER_IMAGE%:latest'
             }
         }
-
     }
 
     post {
         success {
-            echo 'SUCCESS: Image pushed to Docker Hub!'
+            echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
 
         failure {
@@ -72,7 +73,7 @@ pipeline {
         }
 
         always {
-            echo 'Pipeline completed.'
+            echo 'Pipeline execution completed.'
         }
     }
 }
